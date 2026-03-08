@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Subway Runner Game</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:#87CEEB;
+font-family:Arial;
+}
+
+#game{
+width:100%;
+height:100vh;
+position:relative;
+}
+
+#player{
+width:50px;
+height:50px;
+background:red;
+position:absolute;
+bottom:50px;
+left:100px;
+border-radius:10px;
+}
+
+.obstacle{
+width:40px;
+height:60px;
+background:black;
+position:absolute;
+bottom:50px;
+right:-50px;
+}
+
+#score{
+position:absolute;
+top:10px;
+left:10px;
+font-size:20px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+<div id="score">Score: 0</div>
+<div id="player"></div>
+</div>
+
+<script>
+let player = document.getElementById("player");
+let game = document.getElementById("game");
+let score = 0;
+let jumping = false;
+
+document.addEventListener("keydown", function(e){
+if(e.code === "Space" && !jumping){
+jump();
+}
+});
+
+function jump(){
+jumping = true;
+let pos = 50;
+let up = setInterval(()=>{
+if(pos >=150){
+clearInterval(up);
+let down = setInterval(()=>{
+if(pos <=50){
+clearInterval(down);
+jumping=false;
+}
+pos -=5;
+player.style.bottom = pos+"px";
+},20);
+}
+pos +=5;
+player.style.bottom = pos+"px";
+},20);
+}
+
+function createObstacle(){
+let obs = document.createElement("div");
+obs.classList.add("obstacle");
+game.appendChild(obs);
+
+let pos = window.innerWidth;
+
+let move = setInterval(()=>{
+pos -=5;
+obs.style.left = pos+"px";
+
+let playerRect = player.getBoundingClientRect();
+let obsRect = obs.getBoundingClientRect();
+
+if(
+playerRect.left < obsRect.right &&
+playerRect.right > obsRect.left &&
+playerRect.bottom > obsRect.top
+){
+alert("Game Over! Score: "+score);
+location.reload();
+}
+
+if(pos < -50){
+obs.remove();
+score++;
+document.getElementById("score").innerText="Score: "+score;
+}
+
+},20);
+}
+
+setInterval(createObstacle,2000);
+</script>
+
+</body>
+</html>
